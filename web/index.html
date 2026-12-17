@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Mobi Agents</title><link rel="icon" href="/icon.svg"><link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/style.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="a-ollama" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#002fa7"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="15" width="18" height="18" rx="3"/><path d="M20 9v6M28 9v6M20 33v6M28 33v6M9 20h6M9 28h6M33 20h6M33 28h6"/></g></symbol><symbol id="a-nvidia" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#0f766e"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 10l13 7v14l-13 7-13-7V17zM11 17l13 7 13-7M24 24v14"/></g></symbol><symbol id="a-custom" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#6d28d9"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10v9M30 10v9M14 19h20v5a10 10 0 01-20 0zM24 34v5"/></g></symbol><symbol id="a-claude" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#b45309"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13h28v18H22l-9 7v-7h-3zM18 22h12"/></g></symbol><symbol id="a-codex" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#27272a"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16l9 8-9 8M26 33h10"/></g></symbol></svg>
+<nav><button id="hist">Chats</button><b>Mobi Agents</b><button id="open">Settings</button></nav>
+<select id="provider" hidden>
+<option value="ollama">Built-in (Nemotron)</option><option value="nvidia">NVIDIA API</option><option value="custom">Custom API</option><option value="claude">Claude Code</option><option value="codex">Codex</option></select><div id="agents" aria-label="Agent"></div>
+<div id="where"></div><main id="log" aria-live="polite"></main>
+<footer><textarea id="box" rows="1" placeholder="Message" aria-label="Message"></textarea><button id="send">Send</button></footer>
+<dialog id="chats"><h2>Chats</h2><button class="wide" id="new">New chat</button><div id="list"></div><button id="closeChats">Close</button></dialog>
+<dialog id="dlg"><h2>Settings</h2>
+<label>Access token<input id="token" type="password"></label>
+<fieldset id="apiSet"><legend>Model</legend>
+<label>API URL<input id="url" type="url"></label><label>API key<input id="key" type="password"></label>
+<label>Model ID<input id="model" list="models" autocapitalize="off"></label><datalist id="models"></datalist>
+<button id="fetch">Load model list</button> <span id="found" role="status"></span>
+<label>Maximum agent steps<input id="steps" type="number" min="1" max="50"></label></fieldset>
+<label>Instructions sent with every message<textarea id="system"></textarea></label>
+<label>Theme<select id="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Black</option></select></label>
+<label>Text size<select id="size"><option value="14px">Small</option><option value="16px">Medium</option><option value="19px">Large</option></select></label>
+<label><input id="enter" type="checkbox"> Send with Enter</label>
+<label><input id="expand" type="checkbox"> Show command output expanded</label>
+<button id="save">Save</button> <button id="cancel">Cancel</button><hr>
+<button id="copyAll">Copy this chat</button> <button id="wipe">Delete all chats</button></dialog>
+<script>
+const $=id=>document.getElementById(id), make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}}, keep=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+const defaults={ollama:{url:'http://localhost:11434/v1',model:'nemotron-3-nano:4b'},nvidia:{url:'https://integrate.api.nvidia.com/v1'},custom:{url:''}};
+let cfg=load('cfg',{}), chats=load('chats',[]), chat, stop=null;
+const prov=()=>({...defaults[$('provider').value],...cfg[$('provider').value]}), isCli=()=>['claude','codex'].includes($('provider').value);
+const fresh=()=>chat={msgs:[]}, store=()=>keep('chats',chats.slice(0,50));
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function look(){const t=cfg.theme||'auto',r=document.documentElement;r.dataset.theme=t==='auto'?(mq.matches?'dark':'light'):t;r.style.setProperty('--size',cfg.size||'16px')}
+mq.onchange=look;
+function copy(text,btn){const ok=()=>btn.textContent='Copied';if(navigator.clipboard)return navigator.clipboard.writeText(text).then(ok);
+ const t=make('textarea');t.value=text;(btn.closest('dialog')||document.body).append(t);t.select();if(document.execCommand('copy'))ok();t.remove()}
+function pic(id,cls){const n='http://www.w3.org/2000/svg',s=document.createElementNS(n,'svg'),u=document.createElementNS(n,'use');s.setAttribute('class',cls||'pic');s.setAttribute('aria-hidden','true');u.setAttribute('href','#a-'+id);s.append(u);return s}
+function picker(){$('agents').textContent='';for(const o of $('provider').options){const b=make('button');b.append(pic(o.value),o.text);b.setAttribute('aria-pressed',o.value===$('provider').value);b.onclick=()=>{$('provider').value=o.value;$('provider').onchange();if(!chat.msgs.length)draw()};$('agents').append(b)}}
+function fill(el,text){el.textContent='';text.split('```').forEach((part,i)=>{
+ if(i%2===0){el.append(part);return}
+ const lang=part.match(/^[\w+-]*/)[0],code=part.replace(/^[\w+-]*\n/,''),pre=make('pre',code),b=make('button','Copy');
+ b.onclick=()=>copy(code,b);
+ if(lang==='output'){const d=make('details');d.open=!!cfg.expand;d.append(make('summary','Command output'),pre,b);el.append(d)}else el.append(pre,b)})}
+function add(m){const d=make('div','','m '+m.role);let t=d;if(m.role==='assistant'){t=make('div','','body');d.append(pic(m.agent||'custom'),t)}fill(t,m.content);$('log').append(d);return t}
+function draw(){$('log').textContent='';chat.msgs.forEach(add);if(chat.msgs.length)return;
+ $('log').append(pic($('provider').value,'big'),make('h1','New chat'));
+ for(const t of['Explain what this project does','Find a bug and fix it','Write tests for the main feature','Review the latest changes']){
+  const b=make('button',t,'wide');b.onclick=()=>{$('box').value=t;$('box').focus()};$('log').append(b)}}
+function where(){$('where').textContent=isCli()?'Sandbox: network limited to AI providers':'Sandbox: commands have no network';$('apiSet').hidden=isCli()}
+function list(){$('list').textContent='';for(const c of chats){const row=make('div'),o=make('button',c.msgs[0].content.slice(0,60),'wide'),d=make('button','Delete');
+ o.onclick=()=>{stop?.abort();chat=c;draw();$('chats').close()};
+ d.onclick=()=>{if(d.textContent==='Delete'){d.textContent='Confirm delete';return}chats=chats.filter(x=>x!==c);if(chat===c){stop?.abort();fresh();draw()}store();list()};
+ row.append(o,d);$('list').append(row)}}
+$('hist').onclick=()=>{list();$('chats').showModal()};
+$('closeChats').onclick=()=>$('chats').close();
+$('new').onclick=()=>{stop?.abort();fresh();draw();$('chats').close()};
+function settings(){const p=prov();for(const k of['token','system'])$(k).value=cfg[k]||'';for(const k of['url','key','model'])$(k).value=p[k]||'';
+ $('steps').value=p.steps||15;$('theme').value=cfg.theme||'auto';$('size').value=cfg.size||'16px';$('enter').checked=!!cfg.enter;$('expand').checked=!!cfg.expand;
+ $('found').textContent='';$('wipe').textContent='Delete all chats';$('copyAll').textContent='Copy this chat';where();$('dlg').showModal()}
+$('open').onclick=settings;$('cancel').onclick=()=>$('dlg').close();
+$('save').onclick=()=>{for(const k of['token','system','theme','size'])cfg[k]=$(k).value;cfg.enter=$('enter').checked;cfg.expand=$('expand').checked;
+ if(!isCli())cfg[$('provider').value]={url:$('url').value,key:$('key').value,model:$('model').value,steps:+$('steps').value||15};
+ keep('cfg',cfg);look();draw();$('dlg').close()};
+const post=(path,body,token,signal)=>fetch(path,{method:'POST',signal,headers:{'content-type':'application/json','x-mobi-token':token},body:JSON.stringify(body)});
+$('fetch').onclick=async()=>{$('found').textContent='Loading';try{const r=await post('/api/models',{url:$('url').value,key:$('key').value},$('token').value);
+ if(!r.ok)throw Error(await r.text());const ids=await r.json();$('models').textContent='';ids.forEach(id=>$('models').append(new Option(id,id)));
+ $('found').textContent=ids.length+' models. Tap Model ID to choose.'}catch(e){$('found').textContent=e.message}};
+$('copyAll').onclick=()=>copy(chat.msgs.map(m=>m.role+': '+m.content).join('\n\n'),$('copyAll'));
+$('wipe').onclick=()=>{if($('wipe').textContent!=='Confirm delete all'){$('wipe').textContent='Confirm delete all';return}stop?.abort();chats=[];fresh();store();draw();$('dlg').close()};
+$('provider').onchange=()=>{keep('provider',$('provider').value);where();picker()};
+$('box').onkeydown=e=>{if(cfg.enter&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!stop)send()}};
+async function send(){
+ if(stop){stop.abort();return}
+ const text=$('box').value.trim();if(!text)return;
+ if(!cfg.token){settings();return}
+ const c=chat;if(!c.msgs.length)$('log').textContent='';
+ c.msgs.push({role:'user',content:text});add(c.msgs.at(-1));$('box').value='';
+ const reply={role:'assistant',content:'',agent:$('provider').value},el=add(reply);el.textContent='Working';
+ const ctl=stop=new AbortController();$('send').textContent='Stop';
+ const messages=cfg.system?[{role:'system',content:cfg.system},...c.msgs]:c.msgs;
+ try{const r=await post('/api/chat',{provider:$('provider').value,...prov(),messages},cfg.token,ctl.signal);
+  if(!r.ok)throw Error(await r.text());
+  const rd=r.body.getReader(),dec=new TextDecoder();
+  for(;;){const{done,value}=await rd.read();if(done)break;
+   const end=$('log').scrollHeight-$('log').scrollTop-$('log').clientHeight<80;
+   reply.content+=dec.decode(value,{stream:true});fill(el,reply.content);if(end)$('log').scrollTop=1e9}
+  if(!reply.content)el.textContent='No reply. Check the model ID in Settings.';
+ }catch(e){if(e.name!=='AbortError'){el.textContent=e.message;$('box').value=text}}
+ if(reply.content){c.msgs.push(reply);chats=[c,...chats.filter(x=>x!==c)];store()}else c.msgs.pop();
+ stop=null;$('send').textContent='Send'}
+$('send').onclick=send;
+$('provider').value=load('provider','ollama');fresh();look();draw();where();picker();
+</script></body></html>

@@ -1,0 +1,7 @@
+plugins { id "com.android.application" version "8.2.2" }
+android {
+    namespace "dev.mobi.agents"
+    compileSdk 34
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    defaultConfig { applicationId "dev.mobi.agents"; minSdk 26; targetSdk 34; versionCode 1; versionName "0.1" }
+}
