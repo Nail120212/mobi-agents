@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mobi Agents is an open-source, phone-first front end for coding agents, with a Rust server, web UI, and Android app.">
+  <meta name="theme-color" content="#0b1020">
+  <title>Mobi Agents — Your coding agents, phone-first</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#26334a;--text:#f2f5fb;--muted:#aab7cc;--blue:#7ba4ff;--mint:#8de1ca;--max:1080px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#17294b 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+    header{padding:22px 0;border-bottom:1px solid #ffffff12}.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:750;letter-spacing:.02em;color:var(--text)}.navlinks{display:flex;gap:22px;font-size:.94rem}
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:88px 0 76px}.eyebrow{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:700}.hero h1{font-size:clamp(2.7rem,7vw,5.2rem);line-height:1.02;letter-spacing:-.055em;margin:16px 0 22px}.hero p{font-size:1.13rem;color:var(--muted);max-width:590px}.hero-art{width:100%;border-radius:22px;border:1px solid #ffffff17;box-shadow:0 28px 80px #0008}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.button{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border-radius:10px;font-weight:700;border:1px solid var(--line);color:var(--text);background:#ffffff08}.button.primary{background:#7298ff;color:#081020;border-color:#7298ff}.button:hover{text-decoration:none;filter:brightness(1.08)}
+    section{padding:52px 0}h2{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;letter-spacing:-.03em;margin:0 0 13px}.lead{color:var(--muted);max-width:680px;margin:0 0 28px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{padding:22px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#141e31,#0d1422)}.card h3{margin:0 0 8px;font-size:1.08rem}.card p{margin:0;color:var(--muted)}
+    .setup{display:grid;grid-template-columns:1fr 1fr;gap:18px}.step{padding:24px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}.step h3{margin:0 0 8px}pre{overflow:auto;background:#070b13;border:1px solid #202b3c;border-radius:10px;padding:15px;color:#d8e4ff;font: .9rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#d8e4ff}.notice{margin-top:20px;padding:16px 18px;border-left:3px solid var(--mint);background:#10221f;color:#c6d9d4;border-radius:0 10px 10px 0}
+    footer{margin-top:48px;padding:28px 0 40px;border-top:1px solid #ffffff15;color:var(--muted);font-size:.92rem}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    @media(max-width:760px){.hero{grid-template-columns:1fr;gap:28px;padding:58px 0}.hero-art{max-width:560px}.grid{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.navlinks{gap:13px}.wrap{width:min(var(--max),calc(100% - 30px))}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap nav"><a class="brand" href="./">Mobi Agents</a><nav class="navlinks" aria-label="Main navigation"><a href="#features">Features</a><a href="#getting-started">Get started</a><a href="https://github.com/Nail120212/mobi-agents">Source</a></nav></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div><div class="eyebrow">Open source · MIT license</div><h1>Your coding agents,<br>phone-first.</h1><p>Mobi Agents brings a mobile-friendly interface to coding agents, with a Rust server, a web UI, and an Android app that can act as a remote control for your computer.</p><div class="actions"><a class="button primary" href="#getting-started">Get started</a><a class="button" href="https://github.com/Nail120212/mobi-agents">View source on GitHub</a></div></div>
+      <img class="hero-art" src="./banner.svg" alt="Mobi Agents project banner">
+    </section>
+    <section id="features"><h2>One project, three parts</h2><p class="lead">Run the agent server on your computer, then use the included web or Android interface to connect to it.</p><div class="grid">
+      <article class="card"><h3>Rust server</h3><p>Connects the interface to supported model providers and agent workflows. Configure the provider and model in Settings.</p></article>
+      <article class="card"><h3>Phone-friendly web UI</h3><p>A lightweight interface for chats, provider settings, model selection, and command output.</p></article>
+      <article class="card"><h3>Android companion</h3><p>Build the included Android app and point it at your running Mobi Agents server.</p></article>
+    </div></section>
+    <section id="getting-started"><h2>Run it yourself</h2><p class="lead">Clone the repository and choose the run path that fits your setup. Full configuration and sandbox notes are in the README.</p><div class="setup">
+      <article class="step"><h3>Quick start</h3><p>With Docker installed, the startup script brings up the built-in model and sandbox components.</p><pre><code>git clone https://github.com/Nail120212/mobi-agents.git
+cd mobi-agents
+MOBI_TOKEN=choose-a-long-secret ./start.sh</code></pre></article>
+      <article class="step"><h3>Build the Android app</h3><p>Open the project in Android Studio or AndroidIDE, or build the debug APK from the command line.</p><pre><code>sh gradlew assembleDebug</code></pre><p>Then enter the address of your running server in the app.</p></article>
+    </div><div class="notice"><strong>Important:</strong> GitHub Pages hosts this project information page only; it does not run the Rust server or provide a live chat backend. Keep your access token and API keys private. Plain HTTP on an untrusted network can expose credentials—use Tailscale or an HTTPS proxy.</div></section>
+  </main>
+  <footer><div class="wrap foot"><span>© Mobi Agents · MIT License</span><span><a href="https://github.com/Nail120212/mobi-agents">GitHub repository</a> · <a href="https://github.com/Nail120212/mobi-agents/blob/main/README.md">README</a></span></div></footer>
+</body>
+</html>
